@@ -161,3 +161,20 @@
 #define OFF_PAUSE_CLOCK                    0x1dc8910ULL   // 0x4D1A590C92BF377E PAUSE_CLOCK
 #define OFF_GET_CLOCK_HOURS                0x1dc89a0ULL   // 0xC82CF208C2B19199 GET_CLOCK_HOURS
 #define ADD_REASON_DEFAULT_MONEY           0x2CD419DCu    // joaat ADD_REASON_DEFAULT (money add reason)
+
+// honour. no native sets it directly: the story keeps it in the saved-global slot
+// Global_40.f_11095.f_35 and mirrors that into the HONOR_CURRENT stat.
+#define OFF_STAT_ID_SET_INT                0x221b990ULL   // 0xA4DDF5DF95E65EEE STAT_ID_SET_INT
+#define STAT_HASH_HONOR_CURRENT            0x89587B4Eu    // joaat HONOR_CURRENT (rdr3_discoveries stat_values.lua)
+#define GLOBAL_HONOR_INDEX                 11170          // 40 + 11095 + 35
+#define GLOBAL_HONOR_UNLOCK_INDEX          7898           // 40 + 7857 + 1, first word of featureUnlocked[]
+#define HONOR_WIDE_RANGE_BIT               6
+#define HONOR_NARROW_LIMIT                 240
+#define HONOR_WIDE_LIMIT                   320
+// script-global block table. the vm's global-load handler (0x5d2a6cc) does
+// block = index >> 18, slot = index & 0x3ffff, each slot 8 bytes.
+#define OFF_GLOBAL_BLOCK_TABLE             0x940F7B8ULL   // u64[64] block base pointers
+#define OFF_GLOBAL_BLOCK_LOADED            0x940F9B8ULL   // u8[64], block loaded flags
+#define GLOBAL_BLOCK_SHIFT                 18
+#define GLOBAL_BLOCK_MASK                  0x3FFFF
+#define GLOBAL_BLOCK_COUNT                 64

@@ -52,6 +52,8 @@ test: | $(INTDIR)
 	./$(INTDIR)/ui_selectors_test
 	$(HOST_CC) -std=c11 -Wall -Wextra -Werror tests/config.c -o $(INTDIR)/config_test
 	./$(INTDIR)/config_test
+	$(HOST_CC) -std=c11 -Wall -Wextra -Werror tests/honor.c -o $(INTDIR)/honor_test
+	./$(INTDIR)/honor_test
 
 docker:
 	docker build --platform linux/amd64 -t $(DOCKER_IMAGE) .

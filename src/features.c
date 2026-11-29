@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 #include "offsets.h"
 #include "natives.h"
@@ -150,6 +151,7 @@ static void clean_shave(void);
 static void bonding_max(void);
 static void horse_shop(void);
 static void money_page(void);
+static void honor_page(void);
 static void worldtime_page(void);
 static void settings_page(void);
 static void money_add(void);
@@ -247,6 +249,7 @@ static void player_page(void) {
   ui_toggle("Unlimited Stamina", &g_feat.unlimited_stamina);
   ui_toggle("Unlimited Deadeye", &g_feat.unlimited_deadeye);
   ui_toggle("Player Ignore", &g_feat.player_ignore);
+  ui_submenu("Honor", honor_page);
   ui_submenu("Outfits", outfit_page);
   ui_action("Clean Player", clean_player);
   ui_action("Self Kill", self_kill);
@@ -806,4 +809,79 @@ static void apply_weather(void) {
 static void apply_time(void) {
   nat_call(g_base, OFF_SET_CLOCK_TIME, (uint64_t[]){(uint32_t)s_hour, (uint32_t)s_minute, 0}, 3);
   ui_notify("time set");
+}
+
+// ---- honour ----
+// The game has no honour native. The story scripts keep it in the saved-global slot
+// Global_40.f_11095.f_35 (flat index 40+11095+35) and, after every change, mirror it into
+// the HONOR_CURRENT stat (see rob_register.ysc func_40). Range is -240..240 until the story
+// unlocks -320..320 through bit 6 of Global_40.f_7857[0].
+//
+// Globals are reached through the script vm's block table (resolved from the vm global-load
+// handler at 0x5d2a6cc): block = index >> 18, slot = index & 0x3ffff, 8 bytes per slot.
+// Block pointers are only valid once the vm has marked the block loaded.
+static int *global_slot(int index) {
+  uint32_t block = (uint32_t)index >> GLOBAL_BLOCK_SHIFT;
+  const volatile uint8_t *loaded = (const volatile uint8_t *)(uintptr_t)(g_base + OFF_GLOBAL_BLOCK_LOADED);
+  const volatile uint64_t *table = (const volatile uint64_t *)(uintptr_t)(g_base + OFF_GLOBAL_BLOCK_TABLE);
+  uint64_t data;
+  if (!g_base || block >= GLOBAL_BLOCK_COUNT || !loaded[block]) return 0;
+  data = table[block];
+  if (!data) return 0;
+  return (int *)(uintptr_t)(data + (uint32_t)(index & GLOBAL_BLOCK_MASK) * 8);
+}
+
+static int s_honor_value, s_honor_ready;
+static char s_honor_msg[48], s_honor_label[64];
+
+static int honor_limit(void) {
+  volatile int *unlock = global_slot(GLOBAL_HONOR_UNLOCK_INDEX);
+  if (!unlock) return HONOR_NARROW_LIMIT;      // save not loaded yet
+  return (*unlock & (1 << HONOR_WIDE_RANGE_BIT)) ? HONOR_WIDE_LIMIT : HONOR_NARROW_LIMIT;
+}
+
+static int honor_get(void) {
+  volatile int *slot = global_slot(GLOBAL_HONOR_INDEX);
+  return slot ? *slot : 0;
+}
+
+static void honor_stat(int value) {
+  uint64_t stat_id[2] = { STAT_HASH_HONOR_CURRENT, 0 };   // {hash, 0}; handler reads [0] and [8]
+  uint64_t a[3] = { (uint64_t)(uintptr_t)stat_id, (uint64_t)(uint32_t)value, 1 };
+  nat_call(g_base, OFF_STAT_ID_SET_INT, a, 3);
+}
+
+static void honor_write(int value) {
+  int limit = honor_limit();
+  volatile int *slot = global_slot(GLOBAL_HONOR_INDEX);
+  if (value > limit) value = limit;
+  if (value < -limit) value = -limit;
+  if (!slot) { ui_notify("honor: save not loaded"); return; }
+  *slot = value;
+  honor_stat(value);
+  s_honor_value = value;
+  s_honor_ready = 1;
+  snprintf(s_honor_msg, sizeof s_honor_msg, "honor set to %d", value);
+  ui_notify(s_honor_msg);
+}
+
+static void honor_apply(void) { honor_write(s_honor_value); }
+static void honor_max(void)   { honor_write(honor_limit()); }
+static void honor_min(void)   { honor_write(-honor_limit()); }
+static void honor_zero(void)  { honor_write(0); }
+
+static void honor_page(void) {
+  ui_title("Honor");
+  // defer the initial sync until a save is loaded and the vm has published block 0
+  if (!s_honor_ready && global_slot(GLOBAL_HONOR_INDEX)) {
+    s_honor_value = honor_get();
+    s_honor_ready = 1;
+  }
+  int limit = honor_limit();
+  snprintf(s_honor_label, sizeof s_honor_label, "Honor (now %d)", honor_get());
+  ui_scroll_int(s_honor_label, &s_honor_value, -limit, limit, 5);
+  ui_action("Apply Honor", honor_apply);
+  ui_action("Honor Max", honor_max);
+  ui_action("Honor Min", honor_min);
+  ui_action("Honor 0", honor_zero);
 }
