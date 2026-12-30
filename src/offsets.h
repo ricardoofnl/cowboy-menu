@@ -6,6 +6,7 @@
 // do not hand-edit; re-run the scan if the eboot changes. vaddr = file offset - 0x4000.
 
 #define GAME_TITLEID "CUSA08519"
+#define GAME_TITLEID_US "CUSA03041"
 #define GAME_VERSION "1.32"
 
 // metaped category hash (joaat "satchels")

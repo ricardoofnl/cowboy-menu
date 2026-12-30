@@ -46,6 +46,8 @@ clean:
 	rm -rf $(INTDIR) $(TARGET)
 
 test: | $(INTDIR)
+	$(HOST_CC) -std=c11 -Wall -Wextra -Werror -Wno-unused-parameter -Itests/stubs tests/startup.c -o $(INTDIR)/startup_test
+	./$(INTDIR)/startup_test
 	$(HOST_CC) -std=c11 -Wall -Wextra -Werror tests/protection.c -o $(INTDIR)/protection_test
 	./$(INTDIR)/protection_test
 	$(HOST_CC) -std=c11 -Wall -Wextra -Werror tests/ui_selectors.c -o $(INTDIR)/ui_selectors_test

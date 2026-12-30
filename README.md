@@ -1,7 +1,7 @@
 # cowboy menu
 
-A GoldHEN mod menu for Red Dead Redemption 2 on PS4 (CUSA08519, game 1.32). Press R1 + O to
-open it.
+A GoldHEN mod menu for Red Dead Redemption 2 on PS4 (CUSA08519 EU / CUSA03041 US,
+game 1.32 only). Press R1 + O to open it.
 
 ## Controls
 
@@ -30,8 +30,9 @@ story unlocks it. The HUD meter updates on your next honor change.
 ## How it works
 
 The plugin locates the running eboot and calls RDR2 natives at offsets checked against the
-1.32 eboot by matching each native's 64-bit hash. One hook runs once per frame and applies
-every toggle that is on. Actions run once when you select them.
+CUSA08519 1.32 eboot by matching each native's 64-bit hash. EU and US use the same offset
+table. One hook runs once per frame and applies every toggle that is on. Actions run once
+when you select them.
 
 Stamina uses the engine's InfiniteStamina reset flag, so cores and bars are not refilled.
 Deadeye flips the same trail-vision switch the in-game cheat phrase uses. God mode blocks
@@ -51,10 +52,20 @@ GitHub Actions also builds the prx and creates tagged releases.
 ## Install
 
 1. Copy `cowboy_menu.prx` to `/data/GoldHEN/plugins/` on the PS4.
-2. Add it under `[CUSA08519]` in `/data/GoldHEN/plugins.ini`.
+2. Add it under `[CUSA08519]` (EU) or `[CUSA03041]` (US) in `/data/GoldHEN/plugins.ini`.
 3. Turn on the GoldHEN Plugin Loader and start RDR2.
+
+For the US version:
+
+```ini
+[CUSA03041]
+/data/GoldHEN/plugins/cowboy_menu.prx
+```
 
 ## Status
 
 The build, native layer and main player menus run. Weapon and horse menus still need more
 testing on console.
+
+US support uses the existing EU 1.32 offsets and has not been verified on console. Back up
+your saves before testing.

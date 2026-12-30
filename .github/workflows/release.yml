@@ -44,4 +44,4 @@ jobs:
           gh release create "${{ inputs.version }}" "cowboy_menu-${{ inputs.version }}.prx" \
             --repo "${{ github.repository }}" \
             --title "cowboy menu ${{ inputs.version }}" \
-            --notes "RDR2 PS4 mod menu (CUSA08519, game 1.32). Open with R1 + O. Drop the prx in /data/GoldHEN/plugins/ and add it under [CUSA08519] in plugins.ini."
+            --notes "RDR2 PS4 mod menu (CUSA08519 EU / CUSA03041 US, game 1.32 only). Open with R1 + O. Drop the prx in /data/GoldHEN/plugins/ and add it under the matching title ID in plugins.ini. US support is unverified on console."
